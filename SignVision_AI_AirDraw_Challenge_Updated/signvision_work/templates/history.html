@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Gesture History & Analytics{% endblock %}
+{% block page_id %}history{% endblock %}
+
+{% block content %}
+<div class="main-layout history-layout">
+    <!-- Main History Table Column -->
+    <div class="viewport-column">
+        <div class="panel-card history-main-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-cyan"></span>
+                    <h3>GESTURE RECOGNITION TIMELINE</h3>
+                </div>
+                <div class="history-filter-controls">
+                    <div class="search-input-wrapper">
+                        <input type="text" id="historySearch" placeholder="Search gesture..." class="cyber-search-input">
+                    </div>
+                    <div class="hand-filter-btns">
+                        <button class="filter-pill active" data-hand="all">ALL HANDS</button>
+                        <button class="filter-pill" data-hand="Left">LEFT</button>
+                        <button class="filter-pill" data-hand="Right">RIGHT</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <div class="history-table-container">
+                    <table class="cyber-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>TIME</th>
+                                <th>HAND</th>
+                                <th>GESTURE / SIGN</th>
+                                <th>DURATION</th>
+                                <th>CONFIDENCE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="history-bottom-bar">
+                    <div class="history-metrics-summary">
+                        <span>TOTAL LOGGED: <strong id="totalEventsCount">0</strong> EVENTS</span>
+                        <span>SESSION RUNTIME: <strong id="sessionRuntime">00:00</strong></span>
+                    </div>
+                    <div class="history-export-actions">
+                        <button id="btnExportCsv" class="btn-cyber secondary">
+                            <span>📄 EXPORT CSV</span>
+                        </button>
+                        <button id="btnExportHistoryJson" class="btn-cyber secondary">
+                            <span>📊 EXPORT JSON</span>
+                        </button>
+                        <button id="btnClearHistory" class="btn-cyber danger">
+                            <span>🗑️ CLEAR LOG</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar Analytics Column -->
+    <aside class="sidebar-column">
+        <!-- Gesture Frequency Breakdown -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-yellow"></span>
+                    <h3>SIGN FREQUENCY BREAKDOWN</h3>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="frequency-bars-container" id="frequencyBars">
+                    <div class="empty-state-text">Collecting recognition data...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hand Usage Distribution -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-purple"></span>
+                    <h3>HANDEDNESS SPLIT</h3>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="handedness-split-meter">
+                    <div class="split-labels">
+                        <span class="text-cyan">LEFT: <strong id="leftHandPercent">50%</strong></span>
+                        <span class="text-yellow">RIGHT: <strong id="rightHandPercent">50%</strong></span>
+                    </div>
+                    <div class="split-bar-track">
+                        <div id="splitBarLeft" class="split-bar-fill fill-cyan" style="width: 50%;"></div>
+                        <div id="splitBarRight" class="split-bar-fill fill-yellow" style="width: 50%;"></div>
+                    </div>
+                </div>
+
+                <div class="telemetry-table" style="margin-top: 20px;">
+                    <div class="telemetry-row">
+                        <span class="t-key">AVG CONFIDENCE</span>
+                        <span id="avgConfidenceVal" class="t-val text-green">94.8%</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">TOP GESTURE</span>
+                        <span id="topGestureVal" class="t-val text-cyan">PEACE</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">SMOOTHING QUEUE</span>
+                        <span class="t-val">7-FRAME MAJORITY</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='page_history.js') }}"></script>
+{% endblock %}

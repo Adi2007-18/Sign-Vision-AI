@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Neural Air Drawing Studio{% endblock %}
+{% block page_id %}draw{% endblock %}
+
+{% block content %}
+<div class="main-layout airdraw-layout">
+    <!-- Viewport Stage -->
+    <div class="viewport-column">
+        <div class="camera-card draw-camera-card">
+            <div class="viewport-header">
+                <div class="viewport-title-group">
+                    <span class="indicator-live-badge">
+                        <span class="blink-dot"></span>
+                        <span>SPATIAL CANVAS</span>
+                    </span>
+                    <span class="viewport-mode-tag" id="drawStatusTag">HOVER MODE</span>
+                </div>
+                <div class="viewport-stats-bar">
+                    <span class="v-stat">STROKES: <strong id="strokeCount">0</strong></span>
+                    <span class="v-stat">BRUSH: <strong id="brushSizeLabel">6px</strong></span>
+                    <span class="v-stat">COLOR: <strong id="colorLabel">CYAN</strong></span>
+                </div>
+            </div>
+
+            <div class="camera-container" id="cameraViewport">
+                <video id="camera" autoplay playsinline muted></video>
+                <canvas id="landmarkCanvas"></canvas>
+                <canvas id="airCanvas"></canvas>
+
+                <!-- Corner Tech Brackets -->
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+
+                <!-- Gestural Reticle Hover Indicator -->
+                <div id="spatialReticle" class="spatial-pen-reticle" style="display: none;"></div>
+
+                <!-- Standby Overlay -->
+                <div id="cameraStandby" class="camera-standby-overlay">
+                    <div class="standby-content">
+                        <div class="standby-radar"></div>
+                        <h2>SPATIAL AIR PAINTER</h2>
+                        <p>Draw in mid-air using your index finger. Hold index up to paint, open palm to hover, and close fist to clear canvas.</p>
+                        <button id="btnStartCamera" class="btn-cyber primary large">
+                            <span>ENTER STUDIO</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Tool Bar -->
+            <div class="viewport-footer">
+                <div class="view-toggles">
+                    <button id="btnUndoStroke" class="ctrl-btn" title="Undo Last Stroke">
+                        <span>↩️ UNDO</span>
+                    </button>
+                    <button id="btnClearCanvas" class="ctrl-btn" title="Clear Entire Drawing [FIST]">
+                        <span>🗑️ CLEAR</span>
+                    </button>
+                    <button id="btnSaveArtwork" class="ctrl-btn primary-tint" title="Export Artwork as High-Res PNG">
+                        <span>💾 EXPORT ARTWORK</span>
+                    </button>
+                </div>
+                <div class="view-telemetry-tag">
+                    <span>GESTURE CONTROL: <strong>ACTIVE</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Controls Sidebar -->
+    <aside class="sidebar-column">
+        <!-- Gesture Guide Card -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-cyan"></span>
+                    <h3>SPATIAL GESTURE CONTROLS</h3>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="draw-gesture-hints-list">
+                    <div class="gesture-hint-item" id="hintDraw">
+                        <div class="hint-icon">☝️</div>
+                        <div class="hint-desc">
+                            <strong>POINT INDEX (ONE)</strong>
+                            <span>Draws neon stroke at fingertip</span>
+                        </div>
+                    </div>
+                    <div class="gesture-hint-item" id="hintHover">
+                        <div class="hint-icon">🖐️</div>
+                        <div class="hint-desc">
+                            <strong>OPEN PALM</strong>
+                            <span>Hover / Pause without drawing</span>
+                        </div>
+                    </div>
+                    <div class="gesture-hint-item" id="hintClear">
+                        <div class="hint-icon">✊</div>
+                        <div class="hint-desc">
+                            <strong>CLOSED FIST</strong>
+                            <span>Hold 1.5s to clear entire canvas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Color Swatches Palette Card -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-purple"></span>
+                    <h3>NEON PALETTE</h3>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="palette-swatches-grid">
+                    <button class="color-swatch active" data-color="#00f0ff" style="--c: #00f0ff" title="Electric Cyan"></button>
+                    <button class="color-swatch" data-color="#00ff88" style="--c: #00ff88" title="Matrix Green"></button>
+                    <button class="color-swatch" data-color="#ffb700" style="--c: #ffb700" title="Solar Gold"></button>
+                    <button class="color-swatch" data-color="#ff2a6d" style="--c: #ff2a6d" title="Laser Red"></button>
+                    <button class="color-swatch" data-color="#b537f2" style="--c: #b537f2" title="Synthwave Violet"></button>
+                    <button class="color-swatch" data-color="#ffffff" style="--c: #ffffff" title="Pure White"></button>
+                    <button class="color-swatch eraser-swatch" data-color="eraser" title="Eraser Mode">
+                        <span>🧹</span>
+                    </button>
+                </div>
+
+                <div class="brush-size-group">
+                    <span class="sub-label">BRUSH THICKNESS</span>
+                    <div class="brush-sizes-row">
+                        <button class="brush-size-btn" data-size="2">
+                            <span class="size-dot" style="width: 4px; height: 4px;"></span>
+                            <span>FINE</span>
+                        </button>
+                        <button class="brush-size-btn active" data-size="6">
+                            <span class="size-dot" style="width: 8px; height: 8px;"></span>
+                            <span>MED</span>
+                        </button>
+                        <button class="brush-size-btn" data-size="14">
+                            <span class="size-dot" style="width: 14px; height: 14px;"></span>
+                            <span>BOLD</span>
+                        </button>
+                        <button class="brush-size-btn" data-size="24">
+                            <span class="size-dot" style="width: 20px; height: 20px;"></span>
+                            <span>BEAM</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='page_draw.js') }}"></script>
+{% endblock %}

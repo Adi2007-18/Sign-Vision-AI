@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}See. Understand. Interact.{% endblock %}
+{% block page_id %}landing{% endblock %}
+
+{% block content %}
+<div class="landing-page-container">
+    <!-- =================================================
+         1. HERO SECTION
+    ================================================== -->
+    <section class="landing-hero-section">
+        <div class="hero-left-content">
+            <div class="hero-badge-row">
+                <span class="pulse-beacon"></span>
+                <span class="hero-badge-text">AI-POWERED NEURAL VISION ENGINE // MEDIAPIPE VIDEO TRACKING</span>
+            </div>
+
+            <h1 class="hero-title">SIGNVISION <span class="text-cyan">AI</span></h1>
+            
+            <h2 class="hero-slogan">See. Understand. Interact.</h2>
+            
+            <p class="hero-description">
+                Real-time AI-powered hand gesture recognition and human-computer interaction.
+            </p>
+
+            <div class="hero-actions-row">
+                <a href="/studio" class="btn-cyber primary large">
+                    <span class="btn-icon">🛰️</span>
+                    <span>LAUNCH VISION STUDIO</span>
+                </a>
+                <a href="/challenge" class="btn-cyber secondary large">
+                    <span class="btn-icon">⚡</span>
+                    <span>CHALLENGE ARENA</span>
+                </a>
+                <a href="/draw" class="btn-cyber secondary large">
+                    <span class="btn-icon">🖌️</span>
+                    <span>AIR DRAWING</span>
+                </a>
+            </div>
+
+            <div class="hero-quick-stats">
+                <div class="q-stat-item">
+                    <strong>21</strong>
+                    <span>3D LANDMARKS</span>
+                </div>
+                <div class="q-stat-divider"></div>
+                <div class="q-stat-item">
+                    <strong>30+ FPS</strong>
+                    <span>TEMPORAL LOCK</span>
+                </div>
+                <div class="q-stat-divider"></div>
+                <div class="q-stat-item">
+                    <strong>&lt; 15ms</strong>
+                    <span>INFERENCE</span>
+                </div>
+                <div class="q-stat-divider"></div>
+                <div class="q-stat-item">
+                    <strong>26+</strong>
+                    <span>ASL SIGNS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Right: Interactive Holographic Hand Visualization -->
+        <div class="hero-right-visual">
+            <div class="hero-holo-frame">
+                <!-- Tech Corners -->
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+
+                <!-- Animated Holographic Hand SVG -->
+                <svg class="holo-hand-svg" viewBox="0 0 400 400">
+                    <!-- Laser Grid -->
+                    <defs>
+                        <radialGradient id="holoGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.25"/>
+                            <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="200" cy="200" r="160" fill="url(#holoGlow)" />
+                    <circle cx="200" cy="200" r="140" stroke="rgba(0, 240, 255, 0.2)" stroke-width="1" fill="none" stroke-dasharray="6,6" />
+
+                    <!-- Bones / Connections -->
+                    <g stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round" opacity="0.85" filter="drop-shadow(0 0 6px #00f0ff)">
+                        <!-- Palm -->
+                        <line x1="200" y1="340" x2="140" y2="280"/>
+                        <line x1="200" y1="340" x2="175" y2="250"/>
+                        <line x1="200" y1="340" x2="225" y2="250"/>
+                        <line x1="200" y1="340" x2="260" y2="270"/>
+                        <line x1="140" y1="280" x2="175" y2="250"/>
+                        <line x1="175" y1="250" x2="225" y2="250"/>
+                        <line x1="225" y1="250" x2="260" y2="270"/>
+
+                        <!-- Thumb -->
+                        <line x1="200" y1="340" x2="120" y2="310"/>
+                        <line x1="120" y1="310" x2="90" y2="270"/>
+                        <line x1="90" y1="270" x2="70" y2="230"/>
+                        <line x1="70" y1="230" x2="55" y2="190"/>
+
+                        <!-- Index (Extended - Peace/V) -->
+                        <line x1="140" y1="280" x2="135" y2="210"/>
+                        <line x1="135" y1="210" x2="130" y2="150"/>
+                        <line x1="130" y1="150" x2="125" y2="90"/>
+
+                        <!-- Middle (Extended - Peace/V) -->
+                        <line x1="175" y1="250" x2="185" y2="190"/>
+                        <line x1="185" y1="190" x2="195" y2="130"/>
+                        <line x1="195" y1="130" x2="205" y2="70"/>
+
+                        <!-- Ring (Curled) -->
+                        <line x1="225" y1="250" x2="235" y2="220"/>
+                        <line x1="235" y1="220" x2="230" y2="200"/>
+                        <line x1="230" y1="200" x2="215" y2="210"/>
+
+                        <!-- Pinky (Curled) -->
+                        <line x1="260" y1="270" x2="275" y2="245"/>
+                        <line x1="275" y1="245" x2="270" y2="230"/>
+                        <line x1="270" y1="230" x2="255" y2="235"/>
+                    </g>
+
+                    <!-- 21 Landmark Glowing Nodes -->
+                    <g fill="#00f0ff" filter="drop-shadow(0 0 8px #00f0ff)">
+                        <!-- Wrist -->
+                        <circle cx="200" cy="340" r="7" fill="#ffb700"/>
+                        <!-- Thumb -->
+                        <circle cx="120" cy="310" r="5"/>
+                        <circle cx="90" cy="270" r="5"/>
+                        <circle cx="70" cy="230" r="5"/>
+                        <circle cx="55" cy="190" r="8" fill="#ffffff"/>
+                        <!-- Index -->
+                        <circle cx="140" cy="280" r="5"/>
+                        <circle cx="135" cy="210" r="5"/>
+                        <circle cx="130" cy="150" r="5"/>
+                        <circle cx="125" cy="90" r="8" fill="#ffffff"/>
+                        <!-- Middle -->
+                        <circle cx="175" cy="250" r="5"/>
+                        <circle cx="185" cy="190" r="5"/>
+                        <circle cx="195" cy="130" r="5"/>
+                        <circle cx="205" cy="70" r="8" fill="#ffffff"/>
+                        <!-- Ring -->
+                        <circle cx="225" cy="250" r="5"/>
+                        <circle cx="235" cy="220" r="5"/>
+                        <circle cx="230" cy="200" r="5"/>
+                        <circle cx="215" cy="210" r="6"/>
+                        <!-- Pinky -->
+                        <circle cx="260" cy="270" r="5"/>
+                        <circle cx="275" cy="245" r="5"/>
+                        <circle cx="270" cy="230" r="5"/>
+                        <circle cx="255" cy="235" r="6"/>
+                    </g>
+                </svg>
+
+                <!-- Floating Hologram Badges -->
+                <div class="holo-telemetry-pill holo-pill-top">
+                    <span class="pulse-beacon"></span>
+                    <span>AI LOCK: PEACE / 'V' (98.4%)</span>
+                </div>
+
+                <div class="holo-telemetry-pill holo-pill-bottom">
+                    <span>TEMPORAL VIDEO TRACKING // ACTIVE</span>
+                </div>
+
+                <div class="hud-scanner-bar"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================
+         2. FEATURE ECOSYSTEM (STANDALONE SUITE)
+    ================================================== -->
+    <section class="landing-features-section">
+        <div class="section-title-wrapper">
+            <span class="section-pre-tag">STANDALONE SUITE</span>
+            <h2 class="section-main-title">ENTERPRISE SYSTEM ARCHITECTURE</h2>
+            <p class="section-subtext">Each module is engineered as a standalone, zero-latency computer vision application.</p>
+        </div>
+
+        <div class="features-cards-grid">
+            <!-- Feature 1: Studio -->
+            <a href="/studio" class="feature-card-item">
+                <div class="card-icon-frame icon-cyan">🛰️</div>
+                <h3 class="card-title">NEURAL VISION STUDIO</h3>
+                <p class="card-desc">Real-time dual-hand tracking, joint angle diagnostics, live FPS/latency meters, and 6-element holographic HUD overlays.</p>
+                <div class="card-link-footer">
+                    <span>ENTER STUDIO</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Feature 2: Challenge -->
+            <a href="/challenge" class="feature-card-item">
+                <div class="card-icon-frame icon-yellow">⚡</div>
+                <h3 class="card-title">GAMIFIED CHALLENGE ARENA</h3>
+                <p class="card-desc">Reflex speedrun with dynamic score tickers, holographic SVG countdown timers, combo streak multipliers, and persistent global leaderboards.</p>
+                <div class="card-link-footer">
+                    <span>ENTER ARENA</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Feature 3: Air Draw -->
+            <a href="/draw" class="feature-card-item">
+                <div class="card-icon-frame icon-purple">🖌️</div>
+                <h3 class="card-title">SPATIAL AIR DRAWING</h3>
+                <p class="card-desc">Paint in mid-air with index finger tracking. Gestural hover and wipe controls, cyber neon palette, and high-res artwork PNG export.</p>
+                <div class="card-link-footer">
+                    <span>START DRAWING</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Feature 4: Learn ASL -->
+            <a href="/learn" class="feature-card-item">
+                <div class="card-icon-frame icon-green">🎓</div>
+                <h3 class="card-title">ASL SIGN ACADEMY</h3>
+                <p class="card-desc">Interactive 26-letter sign language academy with anatomical posture guides, real-time pose similarity matcher, and 1.2s hold-to-master rings.</p>
+                <div class="card-link-footer">
+                    <span>START LEARNING</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Feature 5: Recordings -->
+            <a href="/recordings" class="feature-card-item">
+                <div class="card-icon-frame icon-red">🎥</div>
+                <h3 class="card-title">SESSION RECORDER &amp; REPLAY</h3>
+                <p class="card-desc">Record gesture sessions with synchronized 10Hz JSON time-series telemetry and WebM video. Includes replay video player and snapshot gallery.</p>
+                <div class="card-link-footer">
+                    <span>OPEN RECORDER</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Feature 6: History & Analytics -->
+            <a href="/history" class="feature-card-item">
+                <div class="card-icon-frame icon-blue">⏱️</div>
+                <h3 class="card-title">GESTURE HISTORY &amp; ANALYTICS</h3>
+                <p class="card-desc">Searchable event timeline, sign frequency distribution bars, handedness split (Left vs Right), and one-click export to CSV and JSON.</p>
+                <div class="card-link-footer">
+                    <span>VIEW ANALYTICS</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- =================================================
+         3. RECOGNITION VOCABULARY SHOWCASE
+    ================================================== -->
+    <section class="landing-vocabulary-section">
+        <div class="section-title-wrapper">
+            <span class="section-pre-tag">GESTURAL INTELLIGENCE</span>
+            <h2 class="section-main-title">SUPPORTED SIGN VOCABULARY</h2>
+            <p class="section-subtext">Classifies complex finger configurations, geometric joint angles, and spatial ratios in real-time.</p>
+        </div>
+
+        <div class="vocabulary-tags-grid">
+            <div class="vocab-tag-pill"><span>✌️ PEACE / ASL 'V'</span></div>
+            <div class="vocab-tag-pill"><span>👍 THUMBS UP</span></div>
+            <div class="vocab-tag-pill"><span>👎 THUMBS DOWN</span></div>
+            <div class="vocab-tag-pill"><span>👌 OK / ASL 'F'</span></div>
+            <div class="vocab-tag-pill"><span>🤟 I LOVE YOU (ILY)</span></div>
+            <div class="vocab-tag-pill"><span>🤙 CALL ME / ASL 'Y'</span></div>
+            <div class="vocab-tag-pill"><span>🤘 ROCK / HORNS</span></div>
+            <div class="vocab-tag-pill"><span>☝️ ONE / POINTING</span></div>
+            <div class="vocab-tag-pill"><span>3️⃣ THREE</span></div>
+            <div class="vocab-tag-pill"><span>4️⃣ FOUR</span></div>
+            <div class="vocab-tag-pill"><span>🖐️ OPEN PALM (5)</span></div>
+            <div class="vocab-tag-pill"><span>✊ FIST</span></div>
+            <div class="vocab-tag-pill"><span>🅰️ ASL 'A'</span></div>
+            <div class="vocab-tag-pill"><span>🅱️ ASL 'B'</span></div>
+            <div class="vocab-tag-pill"><span>©️ ASL 'C'</span></div>
+            <div class="vocab-tag-pill"><span>🅳 ASL 'D'</span></div>
+            <div class="vocab-tag-pill"><span>ℹ️ ASL 'I'</span></div>
+            <div class="vocab-tag-pill"><span>🅻 ASL 'L'</span></div>
+            <div class="vocab-tag-pill"><span>🅾️ ASL 'O'</span></div>
+            <div class="vocab-tag-pill"><span>🆄 ASL 'U'</span></div>
+            <div class="vocab-tag-pill"><span>🆆 ASL 'W'</span></div>
+        </div>
+    </section>
+
+    <!-- =================================================
+         4. CALL TO ACTION FOOTER BANNER
+    ================================================== -->
+    <section class="landing-cta-banner">
+        <div class="cta-inner-card">
+            <h2>EXPERIENCE THE FUTURE OF GESTURAL AI</h2>
+            <p>Step into the Neural Vision Studio or challenge your sign language reflexes against the arena clock.</p>
+            <div class="cta-btn-group">
+                <a href="/studio" class="btn-cyber primary large">
+                    <span>ENTER NEURAL STUDIO</span>
+                </a>
+                <a href="/challenge" class="btn-cyber secondary large">
+                    <span>PLAY CHALLENGE ARENA</span>
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignVision AI — Enterprise Real-Time Computer Vision</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Background Ambient Effects -->
+    <div class="background-grid"></div>
+    <div class="glow glow-one"></div>
+    <div class="glow glow-two"></div>
+    <div class="glow glow-three"></div>
+
+    <div class="app-container">
+        <!-- =================================================
+             TOP NAVIGATION & GLOBAL CONTROL BAR
+        ================================================== -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <span class="brand-logo-text">SV</span>
+                    <div class="brand-pulse"></div>
+                </div>
+                <div>
+                    <div class="brand-title-row">
+                        <h1>SignVision <span>AI</span></h1>
+                        <span class="badge-enterprise">PRO</span>
+                        <span class="badge-engine">VIDEO TRACKING</span>
+                    </div>
+                    <p class="brand-sub">ENTERPRISE HUMAN-COMPUTER INTERACTION ENGINE</p>
+                </div>
+            </div>
+
+            <!-- Central Mode Switcher -->
+            <nav class="mode-navigation">
+                <button class="nav-tab active" data-mode="studio">
+                    <span class="tab-icon">🛰️</span>
+                    <span class="tab-label">STUDIO</span>
+                </button>
+                <button class="nav-tab" data-mode="airdraw">
+                    <span class="tab-icon">🖌️</span>
+                    <span class="tab-label">AIR DRAW</span>
+                </button>
+                <button class="nav-tab" data-mode="learn">
+                    <span class="tab-icon">🎓</span>
+                    <span class="tab-label">LEARN ASL</span>
+                </button>
+                <button class="nav-tab" data-mode="challenge">
+                    <span class="tab-icon">⚡</span>
+                    <span class="tab-label">CHALLENGE</span>
+                </button>
+                <button class="nav-tab" data-mode="history">
+                    <span class="tab-icon">⏱️</span>
+                    <span class="tab-label">HISTORY</span>
+                </button>
+            </nav>
+
+            <!-- Global Action Bar -->
+            <div class="header-actions">
+                <button id="btnScreenshot" class="action-btn" title="Capture High-Res Screenshot (PNG)">
+                    <span class="btn-icon">📸</span>
+                    <span class="btn-text">SNAPSHOT</span>
+                </button>
+                <button id="btnRecord" class="action-btn record-btn" title="Record Session with HUD Overlay">
+                    <span class="record-dot"></span>
+                    <span id="recordBtnText">RECORD</span>
+                </button>
+                <button id="btnToggleLandmarks" class="action-btn active" title="Toggle Landmark Skeleton">
+                    <span class="btn-icon">🦴</span>
+                    <span class="btn-text">HUD</span>
+                </button>
+                <button id="btnToggleAudio" class="action-btn active" title="Toggle Sound FX">
+                    <span id="audioIcon" class="btn-icon">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- =================================================
+             PRIMARY WORKSPACE
+        ================================================== -->
+        <div class="main-layout">
+            <!-- =============================================
+                 LEFT COLUMN: CAMERA & VIEWPORT
+            ============================================== -->
+            <div class="viewport-column">
+                <div class="camera-card">
+                    <div class="viewport-header">
+                        <div class="viewport-title-group">
+                            <span class="indicator-live-badge">
+                                <span class="blink-dot"></span>
+                                <span>CAM STREAM</span>
+                            </span>
+                            <span id="viewportModeTag" class="viewport-mode-tag">STUDIO MODE</span>
+                        </div>
+                        <div class="viewport-stats-bar">
+                            <span class="v-stat">FPS: <strong id="fps">0</strong></span>
+                            <span class="v-stat">LATENCY: <strong id="latency">0ms</strong></span>
+                            <span class="v-stat">TRACKING: <strong id="trackingStatus">STANDBY</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Viewport Stage with Multi-layered Canvases -->
+                    <div class="camera-container" id="cameraViewport">
+                        <!-- Webcam Raw Video -->
+                        <video id="camera" autoplay playsinline muted></video>
+
+                        <!-- Layer 1: Futuristic Landmark HUD Overlay Canvas -->
+                        <canvas id="landmarkCanvas"></canvas>
+
+                        <!-- Layer 2: Air Drawing Canvas -->
+                        <canvas id="airCanvas"></canvas>
+
+                        <!-- Layer 3: Cybernetic HUD Framing & Status -->
+                        <div class="camera-overlay">
+                            <div class="corner top-left"></div>
+                            <div class="corner top-right"></div>
+                            <div class="corner bottom-left"></div>
+                            <div class="corner bottom-right"></div>
+                            <div class="scan-line"></div>
+
+                            <!-- Live Recording Badge -->
+                            <div id="recordingBadge" class="recording-badge" style="display: none;">
+                                <span class="rec-dot-pulse"></span>
+                                <span>REC</span>
+                                <span id="recordTimer">00:00</span>
+                            </div>
+
+                            <!-- Air Draw State Badge -->
+                            <div id="airDrawBadge" class="air-state-badge" style="display: none;">
+                                <span id="airStateIcon">🖐</span>
+                                <span id="airStateText">HOVER</span>
+                            </div>
+
+                            <!-- Standby Message -->
+                            <div class="camera-message" id="cameraMessage">
+                                <div class="camera-icon">◉</div>
+                                <h3>CAMERA OFFLINE</h3>
+                                <p>Click START CAMERA to launch the MediaPipe Video Engine</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camera Execution Controls -->
+                    <div class="camera-controls">
+                        <button id="startCamera" class="btn-primary-glow">
+                            <span class="btn-icon">▶</span>
+                            <span>START CAMERA</span>
+                        </button>
+                        <button id="stopCamera" class="btn-secondary">
+                            <span class="btn-icon">■</span>
+                            <span>STOP CAMERA</span>
+                        </button>
+                        <button id="flipCamera" class="btn-icon-only" title="Mirror/Flip Camera View">
+                            <span>⇄</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Air Drawing Floating/Docked Palette (Shown in Air Draw Mode) -->
+                <div id="airDrawPalette" class="air-draw-panel" style="display: none;">
+                    <div class="palette-header">
+                        <span class="palette-title">AIR DRAW CONTROLS</span>
+                        <span class="palette-hint">☝️ Point Index to Draw | 🖐 Open Palm to Hover | ✊ Fist to Erase</span>
+                    </div>
+                    <div class="palette-controls">
+                        <div class="color-swatches">
+                            <button class="color-swatch active" data-color="#00eaff" style="background:#00eaff" title="Neon Cyan"></button>
+                            <button class="color-swatch" data-color="#00ff66" style="background:#00ff66" title="Matrix Green"></button>
+                            <button class="color-swatch" data-color="#ffe600" style="background:#ffe600" title="Cyber Yellow"></button>
+                            <button class="color-swatch" data-color="#ff0055" style="background:#ff0055" title="Laser Red"></button>
+                            <button class="color-swatch" data-color="#b026ff" style="background:#b026ff" title="Electric Violet"></button>
+                            <button class="color-swatch" data-color="#ffffff" style="background:#ffffff" title="White Light"></button>
+                            <button class="color-swatch eraser-swatch" data-color="eraser" title="Eraser Mode">🧽</button>
+                        </div>
+                        <div class="brush-size-group">
+                            <span class="control-label">SIZE:</span>
+                            <button class="size-btn" data-size="3">FINE</button>
+                            <button class="size-btn active" data-size="8">MEDIUM</button>
+                            <button class="size-btn" data-size="16">BOLD</button>
+                        </div>
+                        <div class="palette-actions">
+                            <button id="btnClearCanvas" class="btn-palette-action" title="Clear Canvas">🗑️ CLEAR</button>
+                            <button id="btnUndoCanvas" class="btn-palette-action" title="Undo Stroke">↩️ UNDO</button>
+                            <button id="btnSaveArtwork" class="btn-palette-action highlight" title="Save Drawing as PNG">💾 SAVE</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================
+                 RIGHT COLUMN: DYNAMIC MODE WORKSPACES
+            ============================================== -->
+            <div class="workspace-column">
+                <!-- =========================================
+                     MODE 1: STUDIO (TELEMETRY & HUD)
+                ========================================== -->
+                <div id="modeStudio" class="mode-panel active">
+                    <!-- Main Detected Gesture Card -->
+                    <div class="gesture-hero-card">
+                        <div class="hero-card-header">
+                            <span class="hero-label">PRIMARY RECOGNIZED SIGN</span>
+                            <span id="handednessTag" class="handedness-tag">NO HAND</span>
+                        </div>
+                        <div class="hero-gesture-row">
+                            <div id="gesture" class="gesture-hero-title">WAITING...</div>
+                            <div class="confidence-badge">
+                                <span class="conf-label">CONFIDENCE</span>
+                                <span id="confidence" class="conf-value">--%</span>
+                            </div>
+                        </div>
+                        <div class="confidence-meter-track">
+                            <div id="confidenceBar" class="confidence-meter-fill" style="width: 0%"></div>
+                        </div>
+                        <div class="hero-meta-row">
+                            <span>SMOOTHED (TEMPORAL DEQUE): <strong id="rawGestureText">STANDBY</strong></span>
+                            <span>PALM SCALE: <strong id="palmScale">--</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Dual Hand Telemetry Grid -->
+                    <div class="dual-hand-grid">
+                        <!-- Hand 1 Card -->
+                        <div class="hand-card" id="cardHand1">
+                            <div class="hand-card-header">
+                                <div class="hand-id-group">
+                                    <span class="hand-dot"></span>
+                                    <span class="hand-title">HAND 01</span>
+                                </div>
+                                <span id="hand1Type" class="hand-type-tag">--</span>
+                            </div>
+                            <div class="hand-gesture-display" id="hand1">NOT DETECTED</div>
+                            <div class="finger-chips" id="hand1Fingers">
+                                <span class="f-chip" data-finger="thumb">T</span>
+                                <span class="f-chip" data-finger="index">I</span>
+                                <span class="f-chip" data-finger="middle">M</span>
+                                <span class="f-chip" data-finger="ring">R</span>
+                                <span class="f-chip" data-finger="pinky">P</span>
+                            </div>
+                            <div class="hand-angles-row">
+                                <span>Index: <strong id="hand1AngleIndex">--°</strong></span>
+                                <span>Middle: <strong id="hand1AngleMiddle">--°</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Hand 2 Card -->
+                        <div class="hand-card" id="cardHand2">
+                            <div class="hand-card-header">
+                                <div class="hand-id-group">
+                                    <span class="hand-dot"></span>
+                                    <span class="hand-title">HAND 02</span>
+                                </div>
+                                <span id="hand2Type" class="hand-type-tag">--</span>
+                            </div>
+                            <div class="hand-gesture-display" id="hand2">NOT DETECTED</div>
+                            <div class="finger-chips" id="hand2Fingers">
+                                <span class="f-chip" data-finger="thumb">T</span>
+                                <span class="f-chip" data-finger="index">I</span>
+                                <span class="f-chip" data-finger="middle">M</span>
+                                <span class="f-chip" data-finger="ring">R</span>
+                                <span class="f-chip" data-finger="pinky">P</span>
+                            </div>
+                            <div class="hand-angles-row">
+                                <span>Index: <strong id="hand2AngleIndex">--°</strong></span>
+                                <span>Middle: <strong id="hand2AngleMiddle">--°</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Telemetry Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">✋</div>
+                            <div>
+                                <p>HANDS</p>
+                                <h3 id="hands">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">◈</div>
+                            <div>
+                                <p>FINGERS</p>
+                                <h3 id="fingers">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⚡</div>
+                            <div>
+                                <p>ENGINE</p>
+                                <h3 style="font-size: 1.25rem;">VIDEO</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div>
+                                <p>ACCURACY</p>
+                                <h3 id="modelPrecision">99.2%</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================
+                     MODE 2: LEARN ASL (INTERACTIVE TUTOR)
+                ========================================== -->
+                <div id="modeLearn" class="mode-panel" style="display: none;">
+                    <div class="learn-header-card">
+                        <div class="learn-card-top">
+                            <div>
+                                <span class="panel-section-label">INTERACTIVE ACADEMY</span>
+                                <h2>ASL Sign Language Tutor</h2>
+                            </div>
+                            <div class="learn-score-badge">
+                                <span>MASTERED:</span>
+                                <strong id="learnMasteredCount">0</strong> / <span id="learnTotalCount">15</span>
+                            </div>
+                        </div>
+
+                        <!-- Sign Category Filter -->
+                        <div class="sign-selector-bar">
+                            <button class="sign-pill active" data-sign="PEACE / 'V'">V (PEACE)</button>
+                            <button class="sign-pill" data-sign="OK / 'F'">F (OK)</button>
+                            <button class="sign-pill" data-sign="L (ASL)">L SIGN</button>
+                            <button class="sign-pill" data-sign="W (ASL)">W SIGN</button>
+                            <button class="sign-pill" data-sign="B (ASL)">B SIGN</button>
+                            <button class="sign-pill" data-sign="I (ASL)">I SIGN</button>
+                            <button class="sign-pill" data-sign="A (ASL)">A (FIST)</button>
+                            <button class="sign-pill" data-sign="THUMBS UP">THUMBS UP</button>
+                            <button class="sign-pill" data-sign="ROCK">ROCK</button>
+                            <button class="sign-pill" data-sign="I LOVE YOU">I LOVE YOU</button>
+                            <button class="sign-pill" data-sign="CALL ME / 'Y'">Y (CALL ME)</button>
+                            <button class="sign-pill" data-sign="OPEN PALM">OPEN PALM</button>
+                        </div>
+                    </div>
+
+                    <!-- Target Practice Stage -->
+                    <div class="target-practice-card">
+                        <div class="target-card-left">
+                            <span class="target-sub">TARGET SIGN</span>
+                            <h1 id="targetSignName">PEACE / 'V'</h1>
+                            <div class="target-symbol" id="targetSignSymbol">✌️</div>
+                            <p class="target-instructions" id="targetInstructions">
+                                Extend your Index and Middle fingers upright in a V shape while tucking your thumb, ring, and pinky fingers.
+                            </p>
+                        </div>
+                        <div class="target-card-right">
+                            <div class="match-gauge-box">
+                                <span class="gauge-label">REAL-TIME MATCH</span>
+                                <div class="gauge-value" id="matchPercentage">0%</div>
+                                <div class="gauge-bar-outer">
+                                    <div class="gauge-bar-inner" id="matchBar"></div>
+                                </div>
+                                <div class="hold-timer-text" id="holdTimerText">HOLD FOR 1.2s</div>
+                            </div>
+                            <div class="guidance-box" id="guidanceBox">
+                                <span class="guidance-icon">💡</span>
+                                <span id="guidanceText">Raise your hand into the camera frame</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="learn-actions-row">
+                        <button id="btnPrevSign" class="btn-secondary">◀ PREVIOUS</button>
+                        <button id="btnNextSign" class="btn-primary-glow">NEXT SIGN ▶</button>
+                    </div>
+                </div>
+
+                <!-- =========================================
+                     MODE 3: CHALLENGE (SPEEDRUN & STREAK)
+                ========================================== -->
+                <div id="modeChallenge" class="mode-panel" style="display: none;">
+                    <div class="game-dashboard-card">
+                        <div class="game-stats-row">
+                            <div class="game-stat">
+                                <span class="g-label">TIME REMAINING</span>
+                                <div class="g-value timer-val" id="gameTimer">60s</div>
+                            </div>
+                            <div class="game-stat">
+                                <span class="g-label">SCORE</span>
+                                <div class="g-value score-val" id="gameScore">0</div>
+                            </div>
+                            <div class="game-stat">
+                                <span class="g-label">STREAK</span>
+                                <div class="g-value streak-val" id="gameStreak">0x</div>
+                            </div>
+                            <div class="game-stat">
+                                <span class="g-label">BEST RECORD</span>
+                                <div class="g-value" id="gameHighScore">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Active Challenge Arena -->
+                        <div class="challenge-arena">
+                            <div id="gameStartOverlay" class="game-overlay">
+                                <h2>SPEEDRUN SIGN CHALLENGE</h2>
+                                <p>Perform as many signs as possible within 60 seconds. Rapid responses earn streak multipliers!</p>
+                                <button id="btnStartGame" class="btn-primary-glow large-btn">⚡ START SPEEDRUN</button>
+                            </div>
+
+                            <div id="gamePlayArea" style="display: none;">
+                                <div class="challenge-prompt-box">
+                                    <span class="prompt-header">PERFORM SIGN NOW</span>
+                                    <div class="prompt-sign" id="gameTargetSign">PEACE</div>
+                                    <div class="prompt-emoji" id="gameTargetEmoji">✌️</div>
+                                </div>
+                                <div class="prompt-timer-bar-outer">
+                                    <div class="prompt-timer-bar-inner" id="gamePromptBar"></div>
+                                </div>
+                                <div class="game-feedback" id="gameFeedback">READY... GO!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================
+                     MODE 4: HISTORY (TIMELINE & ANALYTICS)
+                ========================================== -->
+                <div id="modeHistory" class="mode-panel" style="display: none;">
+                    <div class="history-card">
+                        <div class="history-header">
+                            <div>
+                                <span class="panel-section-label">TELEMETRY LOGS</span>
+                                <h2>Session Gesture Timeline</h2>
+                            </div>
+                            <div class="history-btn-group">
+                                <button id="btnExportCSV" class="btn-secondary" title="Export as CSV">📥 EXPORT CSV</button>
+                                <button id="btnExportJSON" class="btn-secondary" title="Export as JSON">📥 EXPORT JSON</button>
+                                <button id="btnClearHistory" class="btn-secondary danger" title="Clear Timeline">🗑️ CLEAR</button>
+                            </div>
+                        </div>
+
+                        <!-- History Feed Table -->
+                        <div class="history-table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>TIME</th>
+                                        <th>HAND</th>
+                                        <th>GESTURE / SIGN</th>
+                                        <th>DURATION</th>
+                                        <th>CONFIDENCE</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <tr class="empty-row">
+                                        <td colspan="5">No gestures logged yet. Start camera to record events.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================
+             SUPPORTED GESTURE LIBRARY QUICK REFERENCE
+        ================================================== -->
+        <section class="gesture-library">
+            <div class="library-header">
+                <div>
+                    <span class="section-label">RECOGNITION VOCABULARY</span>
+                    <h2>Supported Signs, Alphabet & Gestures</h2>
+                </div>
+                <span class="lib-count-badge">18 SIGNS ACTIVE</span>
+            </div>
+
+            <div class="gesture-grid">
+                <div class="gesture-item" data-sign="THUMBS UP">
+                    <div class="gesture-symbol">👍</div>
+                    <div class="gesture-info">
+                        <strong>THUMBS UP</strong>
+                        <span>Approval / Affirmative</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="THUMBS DOWN">
+                    <div class="gesture-symbol">👎</div>
+                    <div class="gesture-info">
+                        <strong>THUMBS DOWN</strong>
+                        <span>Disapproval / Negative</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="PEACE / 'V'">
+                    <div class="gesture-symbol">✌️</div>
+                    <div class="gesture-info">
+                        <strong>PEACE / 'V'</strong>
+                        <span>Victory / Letter V / Two</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="OK / 'F'">
+                    <div class="gesture-symbol">👌</div>
+                    <div class="gesture-info">
+                        <strong>OK / 'F'</strong>
+                        <span>Agreement / Letter F</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="L (ASL)">
+                    <div class="gesture-symbol">👆</div>
+                    <div class="gesture-info">
+                        <strong>L (ASL)</strong>
+                        <span>Letter L / 90° Angle</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="W (ASL)">
+                    <div class="gesture-symbol">🖖</div>
+                    <div class="gesture-info">
+                        <strong>W (ASL)</strong>
+                        <span>Letter W / 3 Spread</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="B (ASL)">
+                    <div class="gesture-symbol">✋</div>
+                    <div class="gesture-info">
+                        <strong>B (ASL)</strong>
+                        <span>Letter B / 4 Fingers Flat</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="I (ASL)">
+                    <div class="gesture-symbol">🤙</div>
+                    <div class="gesture-info">
+                        <strong>I (ASL)</strong>
+                        <span>Letter I / Pinky Up</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="CALL ME / 'Y'">
+                    <div class="gesture-symbol">🤙</div>
+                    <div class="gesture-info">
+                        <strong>Y / CALL ME</strong>
+                        <span>Letter Y / Phone Sign</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="ROCK">
+                    <div class="gesture-symbol">🤘</div>
+                    <div class="gesture-info">
+                        <strong>ROCK / HORNS</strong>
+                        <span>Rock On / Index + Pinky</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="I LOVE YOU">
+                    <div class="gesture-symbol">🤟</div>
+                    <div class="gesture-info">
+                        <strong>I LOVE YOU</strong>
+                        <span>ASL ILY / T + I + P</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="FIST">
+                    <div class="gesture-symbol">✊</div>
+                    <div class="gesture-info">
+                        <strong>FIST / 'A'</strong>
+                        <span>Fist / Zero / ASL A</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="OPEN PALM">
+                    <div class="gesture-symbol">🖐️</div>
+                    <div class="gesture-info">
+                        <strong>OPEN PALM</strong>
+                        <span>Five / Stop / Clear</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="ONE">
+                    <div class="gesture-symbol">☝️</div>
+                    <div class="gesture-info">
+                        <strong>ONE / POINT</strong>
+                        <span>Index Up / Draw Trigger</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="THREE">
+                    <div class="gesture-symbol">🤟</div>
+                    <div class="gesture-info">
+                        <strong>THREE</strong>
+                        <span>Thumb + Index + Mid</span>
+                    </div>
+                </div>
+                <div class="gesture-item" data-sign="FOUR">
+                    <div class="gesture-symbol">🖖</div>
+                    <div class="gesture-info">
+                        <strong>FOUR</strong>
+                        <span>Four Fingers Extended</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-left">
+                <strong>SIGNVISION AI ENTERPRISE</strong>
+                <span>•</span>
+                <span>MediaPipe Continuous Video Mode Active</span>
+            </div>
+            <div class="footer-right">
+                <span>PRESS <strong>[SPACE]</strong> TO SNAPSHOT</span>
+                <span>•</span>
+                <span>PRESS <strong>[R]</strong> TO RECORD</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Client-side Application Script -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

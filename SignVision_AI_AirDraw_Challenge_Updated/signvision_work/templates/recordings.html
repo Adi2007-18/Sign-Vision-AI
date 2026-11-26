@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Gesture Session Recorder & Library{% endblock %}
+{% block page_id %}recordings{% endblock %}
+
+{% block content %}
+<div class="main-layout recordings-layout">
+    <!-- Viewport / Recording Console Stage -->
+    <div class="viewport-column">
+        <div class="camera-card rec-camera-card">
+            <div class="viewport-header">
+                <div class="viewport-title-group">
+                    <span class="indicator-live-badge">
+                        <span class="blink-dot"></span>
+                        <span>SESSION CAPTURE HUD</span>
+                    </span>
+                    <span class="viewport-mode-tag" id="recConsoleStatus">RECORDER READY</span>
+                </div>
+                <div class="viewport-stats-bar">
+                    <span class="v-stat">REC TIME: <strong id="recDurationText">00:00.0</strong></span>
+                    <span class="v-stat">FRAMES: <strong id="recFramesCount">0</strong></span>
+                    <span class="v-stat">EVENTS: <strong id="recEventsTotal">0</strong></span>
+                </div>
+            </div>
+
+            <div class="camera-container" id="cameraViewport">
+                <video id="camera" autoplay playsinline muted></video>
+                <canvas id="landmarkCanvas"></canvas>
+
+                <!-- Corner Tech Brackets -->
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+
+                <!-- Big Active Recording HUD Banner -->
+                <div id="activeRecBanner" class="active-rec-banner" style="display: none;">
+                    <div class="rec-beacon-large"></div>
+                    <div class="rec-banner-text">
+                        <strong>RECORDING IN PROGRESS</strong>
+                        <span>VIDEO STREAM + 10Hz TELEMETRY LOG</span>
+                    </div>
+                </div>
+
+                <!-- Standby Overlay -->
+                <div id="cameraStandby" class="camera-standby-overlay">
+                    <div class="standby-content">
+                        <div class="standby-radar"></div>
+                        <h2>SESSION CAPTURE STUDIO</h2>
+                        <p>Record high-definition gesture sessions with synchronized video and real-time AI joint telemetry time-series logging.</p>
+                        <button id="btnStartCamera" class="btn-cyber primary large">
+                            <span>INITIALIZE SENSORS</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viewport Bottom Controls -->
+            <div class="viewport-footer">
+                <div class="view-toggles">
+                    <button id="btnSessionRecordToggle" class="btn-cyber primary record-btn-large">
+                        <span class="rec-dot-large"></span>
+                        <span id="sessionRecBtnLabel">START SESSION RECORDING</span>
+                    </button>
+                    <button id="btnCaptureSnapshotHere" class="ctrl-btn">
+                        <span>📸 SNAPSHOT</span>
+                    </button>
+                </div>
+                <div class="view-telemetry-tag">
+                    <span>FORMAT: <strong>WEBM (VIDEO) + JSON (TIME-SERIES)</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recorded Video Playback & Timeline Inspector (Appears after recording) -->
+        <div class="panel-card replay-card" id="replayCard" style="display: none;">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-green"></span>
+                    <h3>SESSION REPLAY & TELEMETRY INSPECTOR</h3>
+                </div>
+                <span class="badge-tag" id="lastSessionTag">SESSION #1</span>
+            </div>
+            <div class="panel-body">
+                <div class="replay-player-grid">
+                    <div class="replay-video-wrapper">
+                        <video id="recordedVideoPlayer" controls playsinline></video>
+                    </div>
+                    <div class="replay-telemetry-wrapper">
+                        <div class="telemetry-log-header">
+                            <span>SYNCHRONIZED GESTURE LOG</span>
+                            <span id="telemetryEventCount" class="badge-tag">0 EVENTS</span>
+                        </div>
+                        <div class="telemetry-json-box" id="telemetryJsonBox">
+                            <!-- Populated with live trace JSON -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="replay-export-actions">
+                    <a id="btnDownloadWebm" class="btn-cyber primary" download="SignVision_Session.webm">
+                        <span>💾 DOWNLOAD VIDEO (.WEBM)</span>
+                    </a>
+                    <a id="btnDownloadJson" class="btn-cyber secondary" download="SignVision_Telemetry.json">
+                        <span>📊 DOWNLOAD TELEMETRY (.JSON)</span>
+                    </a>
+                    <button id="btnCopyJson" class="btn-cyber secondary">
+                        <span>📋 COPY JSON</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar: Recording Stats & Snapshot Gallery -->
+    <aside class="sidebar-column">
+        <!-- Live Session Specs Card -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-cyan"></span>
+                    <h3>SESSION TELEMETRY SPECS</h3>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="telemetry-table">
+                    <div class="telemetry-row">
+                        <span class="t-key">VIDEO CODEC</span>
+                        <span class="t-val">VP9 / WEBM</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">TELEMETRY FREQ</span>
+                        <span class="t-val text-green">10 HZ CONTINUOUS</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">LANDMARKS LOGGED</span>
+                        <span class="t-val">21 JOINTS (X, Y, Z)</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">TIMESTAMP SYNC</span>
+                        <span class="t-val text-cyan">MONOTONIC EPOCH</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Session Snapshots Gallery -->
+        <div class="panel-card snapshot-gallery-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-purple"></span>
+                    <h3>SESSION SNAPSHOT GALLERY</h3>
+                </div>
+                <span class="badge-tag" id="galleryCount">0 IMAGES</span>
+            </div>
+            <div class="panel-body">
+                <div class="snapshot-thumbnails-grid" id="snapshotGalleryGrid">
+                    <div class="empty-gallery-msg" id="emptyGalleryMsg">
+                        <span>No snapshots captured in this session yet. Press [SPACE] or SNAPSHOT to take one.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='page_recordings.js') }}"></script>
+{% endblock %}

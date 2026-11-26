@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Neural Vision Studio{% endblock %}
+{% block page_id %}studio{% endblock %}
+
+{% block content %}
+<div class="main-layout studio-layout">
+    <!-- Viewport Column -->
+    <div class="viewport-column">
+        <div class="camera-card">
+            <div class="viewport-header">
+                <div class="viewport-title-group">
+                    <span class="indicator-live-badge">
+                        <span class="blink-dot"></span>
+                        <span>LIVE VISION HUD</span>
+                    </span>
+                    <span class="viewport-mode-tag">STUDIO MODE</span>
+                </div>
+                <div class="viewport-stats-bar">
+                    <span class="v-stat">FPS: <strong id="fps">0</strong></span>
+                    <span class="v-stat">LATENCY: <strong id="latency">0ms</strong></span>
+                    <span class="v-stat">TRACKING: <strong id="trackingStatus">STANDBY</strong></span>
+                </div>
+            </div>
+
+            <!-- Viewport Stage -->
+            <div class="camera-container" id="cameraViewport">
+                <video id="camera" autoplay playsinline muted></video>
+                <canvas id="landmarkCanvas"></canvas>
+
+                <!-- Corner Tech Brackets -->
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+
+                <!-- HUD Crosshairs & Scanline -->
+                <div class="hud-crosshair"></div>
+                <div class="hud-scanner-bar"></div>
+
+                <!-- Standby Overlay -->
+                <div id="cameraStandby" class="camera-standby-overlay">
+                    <div class="standby-content">
+                        <div class="standby-radar"></div>
+                        <h3>NEURAL VISION CORE READY</h3>
+                        <p>Click START CAMERA to initiate MediaPipe Video Tracking with Monotonic Synchronization</p>
+                        <button id="btnStartCamera" class="btn-cyber primary large">
+                            <span>INITIALIZE SENSORS</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viewport Bottom Controls -->
+            <div class="viewport-footer">
+                <div class="view-toggles">
+                    <button id="btnFlipCam" class="ctrl-btn" title="Flip Horizontal View">
+                        <span>🔄 FLIP VIEW</span>
+                    </button>
+                    <button id="btnResetTracker" class="ctrl-btn" title="Reset Temporal Smoothing Cache">
+                        <span>⚡ RESET TRACKER</span>
+                    </button>
+                </div>
+                <div class="view-telemetry-tag">
+                    <span>ENGINE: <strong>MEDIAPIPE TASKS (VIDEO MODE)</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Telemetry Column -->
+    <aside class="sidebar-column">
+        <!-- Hand 1 Live Telemetry Card -->
+        <div class="panel-card hand-card" id="hand1Card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-cyan"></span>
+                    <h3 id="h1Title">HAND 1 // PRIMARY</h3>
+                </div>
+                <span id="h1Handedness" class="hand-side-badge">STANDBY</span>
+            </div>
+            <div class="panel-body">
+                <div class="gesture-display-large">
+                    <span class="label-caption">DETECTED SIGN</span>
+                    <div id="h1Gesture" class="gesture-name-value text-cyan">NO HAND</div>
+                </div>
+                <div class="metric-meter-group">
+                    <div class="meter-label-row">
+                        <span>CONFIDENCE SCORE</span>
+                        <strong id="h1ConfidenceVal">0%</strong>
+                    </div>
+                    <div class="cyber-progress-bar">
+                        <div id="h1ConfidenceBar" class="progress-fill fill-cyan" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="fingers-status-grid">
+                    <div class="finger-pill" id="h1_thumb"><span>THU</span></div>
+                    <div class="finger-pill" id="h1_index"><span>IND</span></div>
+                    <div class="finger-pill" id="h1_middle"><span>MID</span></div>
+                    <div class="finger-pill" id="h1_ring"><span>RNG</span></div>
+                    <div class="finger-pill" id="h1_pinky"><span>PNK</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hand 2 Live Telemetry Card -->
+        <div class="panel-card hand-card" id="hand2Card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-yellow"></span>
+                    <h3 id="h2Title">HAND 2 // SECONDARY</h3>
+                </div>
+                <span id="h2Handedness" class="hand-side-badge">STANDBY</span>
+            </div>
+            <div class="panel-body">
+                <div class="gesture-display-large">
+                    <span class="label-caption">DETECTED SIGN</span>
+                    <div id="h2Gesture" class="gesture-name-value text-yellow">NO HAND</div>
+                </div>
+                <div class="metric-meter-group">
+                    <div class="meter-label-row">
+                        <span>CONFIDENCE SCORE</span>
+                        <strong id="h2ConfidenceVal">0%</strong>
+                    </div>
+                    <div class="cyber-progress-bar">
+                        <div id="h2ConfidenceBar" class="progress-fill fill-yellow" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="fingers-status-grid">
+                    <div class="finger-pill" id="h2_thumb"><span>THU</span></div>
+                    <div class="finger-pill" id="h2_index"><span>IND</span></div>
+                    <div class="finger-pill" id="h2_middle"><span>MID</span></div>
+                    <div class="finger-pill" id="h2_ring"><span>RNG</span></div>
+                    <div class="finger-pill" id="h2_pinky"><span>PNK</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-Time Diagnostics & Joint Angle Telemetry -->
+        <div class="panel-card diagnostics-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-purple"></span>
+                    <h3>JOINT VECTOR TELEMETRY</h3>
+                </div>
+                <span class="badge-tag">21 LANDMARKS</span>
+            </div>
+            <div class="panel-body">
+                <div class="telemetry-table">
+                    <div class="telemetry-row">
+                        <span class="t-key">INDEX MCP ANGLE</span>
+                        <span id="telIndexAngle" class="t-val">0.0°</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">THUMB SPREAD RATIO</span>
+                        <span id="telThumbSpread" class="t-val">0.00</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">PALM WRIST RATIO</span>
+                        <span id="telPalmRatio" class="t-val">0.00</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="t-key">TEMPORAL LOCK</span>
+                        <span id="telTemporalStatus" class="t-val text-green">ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='page_studio.js') }}"></script>
+{% endblock %}

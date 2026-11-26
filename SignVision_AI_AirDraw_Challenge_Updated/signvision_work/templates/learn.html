@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}ASL Sign-Language Academy{% endblock %}
+{% block page_id %}learn{% endblock %}
+
+{% block content %}
+<div class="main-layout learn-layout">
+    <!-- Viewport Stage -->
+    <div class="viewport-column">
+        <div class="camera-card learn-camera-card">
+            <div class="viewport-header">
+                <div class="viewport-title-group">
+                    <span class="indicator-live-badge">
+                        <span class="blink-dot"></span>
+                        <span>POSE MATCHER HUD</span>
+                    </span>
+                    <span class="viewport-mode-tag" id="learnSignBadge">TARGET: ASL 'A'</span>
+                </div>
+                <div class="viewport-stats-bar">
+                    <span class="v-stat">MASTERED: <strong id="masteredCount">0/26</strong></span>
+                    <span class="v-stat">STREAK: <strong id="learnStreak">0</strong></span>
+                </div>
+            </div>
+
+            <div class="camera-container" id="cameraViewport">
+                <video id="camera" autoplay playsinline muted></video>
+                <canvas id="landmarkCanvas"></canvas>
+
+                <!-- Corner Tech Brackets -->
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+
+                <!-- Hold-to-Master Lock Ring Overlay -->
+                <div id="holdLockOverlay" class="hold-lock-ring-container" style="display: none;">
+                    <svg class="hold-svg" viewBox="0 0 120 120">
+                        <circle class="hold-bg-circle" cx="60" cy="60" r="50"></circle>
+                        <circle id="holdProgressCircle" class="hold-bar-circle" cx="60" cy="60" r="50"></circle>
+                    </svg>
+                    <div class="hold-center-text">
+                        <span class="lock-icon">🔒</span>
+                        <span>HOLD 1.2s</span>
+                    </div>
+                </div>
+
+                <!-- Standby Overlay -->
+                <div id="cameraStandby" class="camera-standby-overlay">
+                    <div class="standby-content">
+                        <div class="standby-radar"></div>
+                        <h2>ASL SIGN ACADEMY</h2>
+                        <p>Learn the 26 letters of the American Sign Language alphabet with real-time AI joint guidance and hold-to-master verification.</p>
+                        <button id="btnStartCamera" class="btn-cyber primary large">
+                            <span>ENTER ACADEMY</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viewport Bottom Lesson Controls -->
+            <div class="viewport-footer">
+                <div class="view-toggles">
+                    <button id="btnPrevLesson" class="ctrl-btn">
+                        <span>◀ PREVIOUS</span>
+                    </button>
+                    <button id="btnNextLesson" class="ctrl-btn">
+                        <span>NEXT ▶</span>
+                    </button>
+                </div>
+                <div class="view-telemetry-tag">
+                    <span>MATCH ENGINE: <strong>GEOMETRIC JOINT ALIGNMENT</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Target Lesson Sidebar -->
+    <aside class="sidebar-column">
+        <!-- Target Sign Detail Card -->
+        <div class="panel-card target-lesson-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-cyan"></span>
+                    <h3 id="lessonTitle">ASL SIGN: 'A'</h3>
+                </div>
+                <span id="lessonStatusBadge" class="badge-tag">IN PROGRESS</span>
+            </div>
+            <div class="panel-body">
+                <div class="lesson-glyph-large">
+                    <span id="lessonSignChar">A</span>
+                </div>
+                <div class="lesson-instructions-box">
+                    <span class="label-caption">POSTURE INSTRUCTIONS</span>
+                    <p id="lessonInstructions">Make a compact fist with all four fingers curled into the palm, resting your thumb upright alongside the index finger.</p>
+                </div>
+
+                <!-- Real-Time Similarity Match Bar -->
+                <div class="metric-meter-group">
+                    <div class="meter-label-row">
+                        <span>POSE ALIGNMENT MATCH</span>
+                        <strong id="matchPercentVal">0%</strong>
+                    </div>
+                    <div class="cyber-progress-bar">
+                        <div id="matchPercentBar" class="progress-fill fill-cyan" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive 26-Letter Alphabet Grid Card -->
+        <div class="panel-card alphabet-grid-card">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <span class="panel-dot dot-yellow"></span>
+                    <h3>ALPHABET CURRICULUM</h3>
+                </div>
+                <span class="badge-tag">A — Z</span>
+            </div>
+            <div class="panel-body">
+                <div class="asl-letter-grid" id="alphabetGrid">
+                    <!-- Populated dynamically: A through Z -->
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='page_learn.js') }}"></script>
+{% endblock %}

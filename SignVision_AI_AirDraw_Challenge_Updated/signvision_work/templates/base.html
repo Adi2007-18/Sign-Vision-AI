@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignVision AI — {% block title %}Neural Vision Studio{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body data-page="{% block page_id %}studio{% endblock %}">
+    <!-- Ambient Cybernetic Background -->
+    <div class="background-grid"></div>
+    <div class="glow glow-one"></div>
+    <div class="glow glow-two"></div>
+    <div class="glow glow-three"></div>
+    <div class="scanlines"></div>
+
+    <div class="app-container">
+        <!-- =================================================
+             TOP NAVIGATION & GLOBAL CONTROL BAR
+        ================================================== -->
+        <header class="header">
+            <a href="/" class="brand" title="SignVision AI Neural Interface">
+                <div class="brand-icon">
+                    <span class="brand-logo-text">SV</span>
+                    <div class="brand-pulse"></div>
+                </div>
+                <div>
+                    <div class="brand-title-row">
+                        <h1>SignVision <span>AI</span></h1>
+                        <span class="badge-enterprise">PRO</span>
+                        <span class="badge-engine">VIDEO TRACKING</span>
+                    </div>
+                    <p class="brand-sub">NEURAL HUMAN-COMPUTER INTERFACE</p>
+                </div>
+            </a>
+
+            <!-- Standalone Navigation Links -->
+            <nav class="mode-navigation">
+                <a href="/studio" class="nav-tab {% if request.path == '/' or request.path == '/studio' %}active{% endif %}" data-nav="studio">
+                    <span class="tab-icon">🛰️</span>
+                    <span class="tab-label">STUDIO</span>
+                </a>
+                <a href="/challenge" class="nav-tab {% if request.path == '/challenge' %}active{% endif %}" data-nav="challenge">
+                    <span class="tab-icon">⚡</span>
+                    <span class="tab-label">CHALLENGE</span>
+                </a>
+                <a href="/draw" class="nav-tab {% if request.path == '/draw' %}active{% endif %}" data-nav="draw">
+                    <span class="tab-icon">🖌️</span>
+                    <span class="tab-label">AIR DRAW</span>
+                </a>
+                <a href="/learn" class="nav-tab {% if request.path == '/learn' %}active{% endif %}" data-nav="learn">
+                    <span class="tab-icon">🎓</span>
+                    <span class="tab-label">LEARN ASL</span>
+                </a>
+                <a href="/recordings" class="nav-tab {% if request.path == '/recordings' %}active{% endif %}" data-nav="recordings">
+                    <span class="tab-icon">🎥</span>
+                    <span class="tab-label">RECORDINGS</span>
+                </a>
+                <a href="/history" class="nav-tab {% if request.path == '/history' %}active{% endif %}" data-nav="history">
+                    <span class="tab-icon">⏱️</span>
+                    <span class="tab-label">ANALYTICS</span>
+                </a>
+            </nav>
+
+            <!-- Global Action Bar -->
+            <div class="header-actions">
+                <button id="btnScreenshot" class="action-btn" title="Capture High-Res Screenshot [SPACE]">
+                    <span class="btn-icon">📸</span>
+                    <span class="btn-text">SNAPSHOT</span>
+                    <span class="btn-shortcut">[SPACE]</span>
+                </button>
+                <button id="btnRecord" class="action-btn record-btn" title="Record Gesture Session with Telemetry [R]">
+                    <span class="record-dot"></span>
+                    <span id="recordBtnText">REC SESSION</span>
+                    <span class="btn-shortcut">[R]</span>
+                </button>
+                <button id="btnToggleLandmarks" class="action-btn active" title="Toggle Futuristic HUD Skeleton">
+                    <span class="btn-icon">🦴</span>
+                    <span class="btn-text">HUD</span>
+                </button>
+                <button id="btnToggleAudio" class="action-btn active" title="Toggle Procedural Audio SFX">
+                    <span id="audioIcon" class="btn-icon">🔊</span>
+                </button>
+                <button id="btnToggleCamera" class="action-btn cam-active" title="Toggle Camera Streaming">
+                    <span class="btn-icon">⚡</span>
+                    <span id="camBtnText">CAM ON</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Live Telemetry Status Bar -->
+        <div class="global-status-strip">
+            <div class="status-left">
+                <span class="status-indicator-live">
+                    <span class="pulse-beacon"></span>
+                    <span>AI VIDEO CORE // MONOTONIC LOCK</span>
+                </span>
+                <span class="strip-divider">|</span>
+                <span class="status-item">FPS: <strong id="globalFps">0</strong></span>
+                <span class="status-item">LATENCY: <strong id="globalLatency">0ms</strong></span>
+                <span class="status-item">HANDS: <strong id="globalHandsCount">0/2</strong></span>
+            </div>
+            <div class="status-right" id="recordingLiveBadge" style="display: none;">
+                <span class="rec-pulsing-badge">
+                    <span class="rec-red-dot"></span>
+                    <span>RECORDING SESSION: <strong id="recTimerText">00:00</strong></span>
+                    <span class="rec-events-count">[<strong id="recEventsCount">0</strong> events]</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- =================================================
+             PAGE CONTENT BLOCK
+        ================================================== -->
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- =================================================
+         SCREENSHOT PREVIEW MODAL
+    ================================================== -->
+    <div id="screenshotModal" class="cyber-modal" style="display: none;">
+        <div class="cyber-modal-backdrop"></div>
+        <div class="cyber-modal-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-icon">📸</span>
+                    <h3>SNAPSHOT CAPTURED</h3>
+                    <span class="badge-engine">COMPOSITE 1080p</span>
+                </div>
+                <button id="btnCloseScreenshot" class="modal-close-btn" title="Close [ESC]">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="snapshot-preview-frame">
+                    <img id="snapshotImg" alt="SignVision AI Snapshot" src="">
+                    <div class="snapshot-watermark">
+                        <span>SIGNVISION AI // VERIFIED CAPTURE</span>
+                        <span id="snapshotTimestamp"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-meta-info" id="snapshotMeta">
+                    <span>Target: <strong>Full HUD + Camera</strong></span>
+                </div>
+                <div class="modal-actions">
+                    <button id="btnCopyScreenshot" class="btn-cyber secondary">
+                        <span>📋 COPY IMAGE</span>
+                    </button>
+                    <a id="btnDownloadScreenshot" class="btn-cyber primary" download="SignVision_Capture.png">
+                        <span>💾 DOWNLOAD PNG</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Neural Engine Script -->
+    <script src="{{ url_for('static', filename='core.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

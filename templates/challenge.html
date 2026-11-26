@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Neural Challenge Arena{% endblock %}
+{% block page_id %}challenge{% endblock %}
+
+{% block content %}
+<div class="challenge-arena-container">
+    <!-- =================================================
+         TOP ARENA HUD METRICS BAR
+    ================================================== -->
+    <div class="arena-metrics-bar">
+        <!-- Difficulty Presets Selector -->
+        <div class="metric-card difficulty-control-card">
+            <span class="m-label">DIFFICULTY PRESET</span>
+            <div class="difficulty-toggle-group">
+                <button class="diff-btn active" data-diff="easy" title="Cadet: 8s per sign, basic gestures">
+                    <span>CADET</span>
+                </button>
+                <button class="diff-btn" data-diff="medium" title="Operative: 5s per sign, common ASL signs">
+                    <span>OPERATIVE</span>
+                </button>
+                <button class="diff-btn" data-diff="hard" title="Elite: 3s per sign, full ASL alphabet">
+                    <span>ELITE</span>
+                </button>
+                <button class="diff-btn" data-diff="insane" title="Cyber Blitz: 2s rapid fire, 2x score multiplier">
+                    <span class="flame-icon">🔥</span>
+                    <span>BLITZ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Score Ticker -->
+        <div class="metric-card score-card">
+            <span class="m-label">ARENA SCORE</span>
+            <div class="score-display-wrapper">
+                <span id="gameScore" class="score-digital-val">000,000</span>
+                <span id="scorePopup" class="score-float-tag" style="opacity: 0;">+100</span>
+            </div>
+        </div>
+
+        <!-- Holographic Circular Timer -->
+        <div class="metric-card timer-card">
+            <span class="m-label">HOLO TIMER</span>
+            <div class="timer-display-wrapper">
+                <svg class="timer-svg" viewBox="0 0 100 100">
+                    <circle class="timer-bg-circle" cx="50" cy="50" r="42"></circle>
+                    <circle id="timerProgressCircle" class="timer-bar-circle" cx="50" cy="50" r="42"></circle>
+                </svg>
+                <div class="timer-center-text">
+                    <span id="timerSeconds">08</span><small id="timerDecimals">.0</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Streak Multiplier Gauge -->
+        <div class="metric-card streak-card">
+            <span class="m-label">COMBO STREAK</span>
+            <div class="streak-display-wrapper">
+                <span id="streakMultiplier" class="streak-mult-badge">1.0X</span>
+                <div class="streak-dots-row" id="streakDots">
+                    <span class="s-dot"></span>
+                    <span class="s-dot"></span>
+                    <span class="s-dot"></span>
+                    <span class="s-dot"></span>
+                    <span class="s-dot"></span>
+                </div>
+                <span class="streak-count-text">STREAK: <strong id="currentStreak">0</strong></span>
+            </div>
+        </div>
+
+        <!-- Accuracy Percentage Meter -->
+        <div class="metric-card accuracy-card">
+            <span class="m-label">ACCURACY RATE</span>
+            <div class="accuracy-display-wrapper">
+                <span id="gameAccuracy" class="accuracy-val">100%</span>
+                <div class="cyber-progress-bar">
+                    <div id="accuracyBar" class="progress-fill fill-green" style="width: 100%"></div>
+                </div>
+                <span class="hits-label"><span id="hitsCount">0</span> HITS / <span id="missesCount">0</span> MISS</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================
+         MAIN ARENA SPLIT: CAMERA + TARGET VS LEADERBOARD
+    ================================================== -->
+    <div class="arena-split-layout">
+        <!-- Left: Game Viewport & Target Prompt -->
+        <div class="arena-game-stage">
+            <div class="camera-card game-camera-card">
+                <div class="viewport-header">
+                    <div class="viewport-title-group">
+                        <span class="indicator-live-badge">
+                            <span class="blink-dot"></span>
+                            <span>ARENA STREAM</span>
+                        </span>
+                        <span id="gameStatusTag" class="viewport-mode-tag">READY // STANDBY</span>
+                    </div>
+                    <div class="viewport-stats-bar">
+                        <span class="v-stat">ROUND: <strong id="roundNumber">1</strong></span>
+                        <span class="v-stat">TIME REMAINING: <strong id="roundTimeRemaining">8.0s</strong></span>
+                    </div>
+                </div>
+
+                <div class="camera-container" id="cameraViewport">
+                    <video id="camera" autoplay playsinline muted></video>
+                    <canvas id="landmarkCanvas"></canvas>
+
+                    <!-- Corner Tech Brackets -->
+                    <div class="hud-corner hud-tl"></div>
+                    <div class="hud-corner hud-tr"></div>
+                    <div class="hud-corner hud-bl"></div>
+                    <div class="hud-corner hud-br"></div>
+
+                    <!-- Target Sign Floating Card -->
+                    <div id="targetSignHolo" class="target-sign-holo-card">
+                        <div class="target-tag">TARGET SIGN</div>
+                        <div id="targetSignName" class="target-name">PEACE</div>
+                        <div id="targetSignHint" class="target-hint">Extend Index and Middle Fingers</div>
+                        <div class="target-urgency-bar">
+                            <div id="targetUrgencyFill" class="urgency-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Match Feedback Overlay -->
+                    <div id="matchFeedback" class="match-feedback-banner" style="display: none;">
+                        <div class="feedback-icon" id="feedbackIcon">⚡</div>
+                        <div class="feedback-title" id="feedbackTitle">MATCH CONFIRMED!</div>
+                        <div class="feedback-sub" id="feedbackSub">+250 PTS</div>
+                    </div>
+
+                    <!-- Pre-Game Standby Overlay -->
+                    <div id="gameStandbyOverlay" class="camera-standby-overlay">
+                        <div class="standby-content">
+                            <div class="standby-radar"></div>
+                            <h2>NEURAL SPEEDRUN ARENA</h2>
+                            <p>Test your sign-language reflexes against the clock. Maintain streaks to trigger hyperdrive point multipliers!</p>
+                            <div class="standby-btn-row">
+                                <button id="btnStartGame" class="btn-cyber primary large">
+                                    <span>START CHALLENGE</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Arena Controls Bar -->
+                <div class="viewport-footer">
+                    <div class="view-toggles">
+                        <button id="btnPauseGame" class="ctrl-btn" disabled>
+                            <span>⏸️ PAUSE</span>
+                        </button>
+                        <button id="btnRestartGame" class="ctrl-btn">
+                            <span>🔄 RESTART</span>
+                        </button>
+                    </div>
+                    <div class="view-telemetry-tag">
+                        <span>MODE: <strong id="activeDiffLabel">CADET (EASY)</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Real-Time Cybernetic Leaderboard -->
+        <aside class="arena-sidebar">
+            <div class="panel-card leaderboard-card">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <span class="panel-dot dot-yellow"></span>
+                        <h3>GLOBAL LEADERBOARD</h3>
+                    </div>
+                    <span class="badge-tag">TOP SCORES</span>
+                </div>
+                <div class="panel-body">
+                    <!-- Leaderboard Filter Tabs -->
+                    <div class="lb-filter-tabs">
+                        <button class="lb-tab active" data-filter="all">ALL</button>
+                        <button class="lb-tab" data-filter="easy">CADET</button>
+                        <button class="lb-tab" data-filter="medium">OPERATIVE</button>
+                        <button class="lb-tab" data-filter="hard">ELITE</button>
+                        <button class="lb-tab" data-filter="insane">BLITZ</button>
+                    </div>
+
+                    <!-- Leaderboard Table -->
+                    <div class="lb-table-container">
+                        <table class="cyber-table" id="leaderboardTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>CALLSIGN</th>
+                                    <th>SCORE</th>
+                                    <th>ACC</th>
+                                    <th>STREAK</th>
+                                    <th>DIFF</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody">
+                                <!-- Populated dynamically by page_challenge.js -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="lb-actions-bar">
+                        <button id="btnSubmitScoreModal" class="btn-cyber primary full-width">
+                            <span>🏆 SUBMIT YOUR SCORE</span>
+                        </button>
+                        <div class="lb-sub-actions">
+                            <button id="btnExportLeaderboard" class="link-cyber">Export JSON</button>
+                            <button id="btnClearLeaderboard" class="link-cyber danger">Reset Table</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- =================================================
+     SUBMIT SCORE CALL-SIGN MODAL
+================================================== -->
+<div id="submitScoreModal" class="cyber-modal" style="display: none;">
+    <div class="cyber-modal-backdrop"></div>
+    <div class="cyber-modal-card">
+        <div class="modal-header">
+            <div class="modal-title-group">
+                <span class="modal-icon">🏆</span>
+                <h3>REGISTER ARENA SCORE</h3>
+                <span class="badge-engine">LEADERBOARD ENTRY</span>
+            </div>
+            <button id="btnCloseScoreModal" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="score-summary-grid">
+                <div class="score-summary-item">
+                    <span>FINAL SCORE</span>
+                    <strong id="modalFinalScore">0</strong>
+                </div>
+                <div class="score-summary-item">
+                    <span>ACCURACY</span>
+                    <strong id="modalAccuracy">100%</strong>
+                </div>
+                <div class="score-summary-item">
+                    <span>MAX STREAK</span>
+                    <strong id="modalMaxStreak">0</strong>
+                </div>
+                <div class="score-summary-item">
+                    <span>DIFFICULTY</span>
+                    <strong id="modalDifficulty">CADET</strong>
+                </div>
+            </div>
+
+            <div class="cyber-input-group">
+                <label for="playerCallsign">ENTER OPERATIVE CALLSIGN</label>
+                <input type="text" id="playerCallsign" maxlength="12" placeholder="e.g. CYBER_GHOST" class="cyber-input">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="modal-actions">
+                <button id="btnCancelScoreSubmit" class="btn-cyber secondary">CANCEL</button>
+                <button id="btnConfirmScoreSubmit" class="btn-cyber primary">SAVE TO LEADERBOARD</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='page_challenge.js') }}"></script>
+{% endblock %}
